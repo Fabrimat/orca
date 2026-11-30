@@ -24,6 +24,12 @@ export const BROWSER_NETWORK_TUNNEL_WINDOW_V2_FLOW_CONTROL: BrowserNetworkTunnel
   connectionWindow: { toClientBytes: 16 * 1024 * 1024, toSessionBytes: 4 * 1024 * 1024 }
 }
 
+// Reverse forwards swap ends: the desktop's session sends through its 7 MiB, 2,048-frame client queue.
+export const BROWSER_NETWORK_TUNNEL_REVERSE_FLOW_CONTROL: BrowserNetworkTunnelFlowControl = {
+  streamWindowBytes: 2 * 1024 * 1024,
+  connectionWindow: { toClientBytes: 4 * 1024 * 1024, toSessionBytes: 4 * 1024 * 1024 }
+}
+
 // Every relay stream shares one stdio pipe; the connection windows bound what either side queues on it.
 export const BROWSER_NETWORK_RELAY_FLOW_CONTROL: BrowserNetworkTunnelFlowControl = {
   streamWindowBytes: 2 * 1024 * 1024,

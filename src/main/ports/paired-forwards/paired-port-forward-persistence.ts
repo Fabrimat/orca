@@ -1,4 +1,5 @@
 import type { PairedServerSavedPortForwards } from '../../../shared/remote-runtime/host-catalog/paired-server-saved-port-forwards'
+import type { PairedServerSavedReversePortForwards } from '../../../shared/remote-runtime/host-catalog/paired-server-reverse-port-forwards'
 import type { StoreRuntimeState } from '../../persistence/loading-store/store-runtime-state'
 import {
   scheduleSave,
@@ -38,5 +39,30 @@ export class PairedPortForwardPersistence {
     }
     runtime.state.pairedPortForwards = record ? { ...others, [environmentId]: record } : others
     scheduleSave(scheduling, ['pairedPortForwards'])
+  }
+
+  /** As saved; read each record through readPairedServerSavedReversePortForwards. */
+  getPairedReversePortForwards(): Readonly<Record<string, unknown>> {
+    return this[pairedPortForwardPersistenceContext].runtime.state.pairedReversePortForwards ?? {}
+  }
+
+  /** Null forgets the server. Saves only on change. */
+  setPairedReversePortForwards(
+    environmentId: string,
+    record: PairedServerSavedReversePortForwards | null
+  ): void {
+    const { runtime, scheduling } = this[pairedPortForwardPersistenceContext]
+    const { [environmentId]: previous, ...others } = runtime.state.pairedReversePortForwards ?? {}
+    const unchanged =
+      record === null
+        ? previous === undefined
+        : previous !== undefined && JSON.stringify(previous) === JSON.stringify(record)
+    if (unchanged) {
+      return
+    }
+    runtime.state.pairedReversePortForwards = record
+      ? { ...others, [environmentId]: record }
+      : others
+    scheduleSave(scheduling, ['pairedReversePortForwards'])
   }
 }

@@ -43,6 +43,7 @@ import { UPDATER_METHODS } from './updater/updater'
 import { PREFLIGHT_METHODS } from './preflight/preflight'
 import { WORKSPACE_PORT_METHODS } from './workspace-ports/workspace-ports'
 import { NETWORK_PORT_FORWARD_METHODS } from './workspace-ports/network-port-forward'
+import { NETWORK_REVERSE_PORT_FORWARD_METHODS } from './workspace-ports/network-reverse-port-forward'
 import { RECIPE_VM_WAKE_METHODS } from './host-management/recipe-vm-wake'
 import { ENVIRONMENT_DOCTOR_METHODS } from './host-management/environment-doctor'
 import { PAIRING_METHODS } from './pairing/pairing'
@@ -157,6 +158,7 @@ const SERVICE_RPC_METHODS = [
   ...PREFLIGHT_METHODS,
   ...WORKSPACE_PORT_METHODS,
   ...NETWORK_PORT_FORWARD_METHODS,
+  ...NETWORK_REVERSE_PORT_FORWARD_METHODS,
   ...RECIPE_VM_WAKE_METHODS,
   ...ENVIRONMENT_DOCTOR_METHODS,
   ...PAIRING_METHODS,

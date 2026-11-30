@@ -52,8 +52,12 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
   prefixRpcMethodGroup(
     [],
     async () =>
-      (await import('./workspace-ports/network-port-forward')).NETWORK_PORT_FORWARD_METHODS,
-    { exactNames: ['network.portForward'], streamingNames: ['network.portForward'] }
+      (await import('./workspace-ports/network-port-forward-methods'))
+        .NETWORK_PORT_FORWARD_GROUP_METHODS,
+    {
+      exactNames: ['network.portForward', 'network.reversePortForward'],
+      streamingNames: ['network.portForward', 'network.reversePortForward']
+    }
   ),
   prefixRpcMethodGroup(
     [],

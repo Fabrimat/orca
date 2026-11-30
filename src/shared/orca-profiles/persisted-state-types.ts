@@ -23,6 +23,7 @@ import type { ProjectGroup } from '../project/groups/project-group-types'
 import type { RemoteLayoutSnapshot } from '../remote-runtime/session-graph/remote-layout-snapshot'
 import type { HostRepoCatalogSnapshot } from '../execution-host/host-repo-catalog-snapshot'
 import type { PairedServerSavedPortForwards } from '../remote-runtime/host-catalog/paired-server-saved-port-forwards'
+import type { PairedServerSavedReversePortForwards } from '../remote-runtime/host-catalog/paired-server-reverse-port-forwards'
 import type { Project, ProjectHostSetup } from '../project/project-types'
 import type { Repo } from '../repository/repo-types'
 import type { SparsePreset } from '../worktree/create-types'
@@ -107,6 +108,8 @@ export type PersistedState = {
   hostRepoCatalogSnapshots?: Record<string, HostRepoCatalogSnapshot>
   /** Paired servers' port forwards to this computer, keyed by environment; restored when each reconnects. */
   pairedPortForwards?: Record<string, PairedServerSavedPortForwards>
+  /** Ports of this computer that paired servers reach on their own loopback, keyed by environment. */
+  pairedReversePortForwards?: Record<string, PairedServerSavedReversePortForwards>
   sshTargets: SshTarget[]
   /** Highest SSH target registration generation issued; prevents identity reuse after rollback. */
   sshTargetGenerationCounter?: number

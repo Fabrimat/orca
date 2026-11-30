@@ -33,7 +33,11 @@ import { portForwardKey, portForwardRemoteHost } from './port-forward-remote-hos
 import { portForwardOwnerKey, type PortForwardOwner } from './port-forward-owner'
 import type { PortForwardEntry } from '../../../../../shared/remote-runtime/ssh/ssh-types'
 import { useRuntimeEnvironmentCapability } from '@/runtime/rpc/compatibility/use-runtime-environment-capability'
-import { NETWORK_PORT_FORWARD_RUNTIME_CAPABILITY } from '../../../../../shared/remote-runtime/protocol/workspace-ports-runtime-capabilities'
+import {
+  NETWORK_PORT_FORWARD_RUNTIME_CAPABILITY,
+  NETWORK_REVERSE_PORT_FORWARD_RUNTIME_CAPABILITY
+} from '../../../../../shared/remote-runtime/protocol/workspace-ports-runtime-capabilities'
+import { ServerReverseForwardsSection } from './server-reverse-forwards-section'
 
 const NO_FORWARDS: readonly PortForwardEntry[] = []
 
@@ -82,6 +86,13 @@ export function LocalWorkspacePortsPanel({
   const serverForwards = useRuntimeEnvironmentCapability(
     window.api.runtimeEnvironments.portForwards ? forwardEnvironmentId : null,
     NETWORK_PORT_FORWARD_RUNTIME_CAPABILITY
+  )
+  // Only paired servers carry reverse forwards; SSH-deployed servers would use their SSH connection.
+  const serverReverseForwards = useRuntimeEnvironmentCapability(
+    window.api.runtimeEnvironments.reversePortForwards && !sshForwardTargetId
+      ? forwardEnvironmentId
+      : null,
+    NETWORK_REVERSE_PORT_FORWARD_RUNTIME_CAPABILITY
   )
   const sshConnected = useAppStore(
     (s) =>
@@ -317,6 +328,10 @@ export function LocalWorkspacePortsPanel({
           canAdd={canForward}
           onOpenDialog={setForwardDialog}
         />
+      )}
+
+      {forwardEnvironmentId && serverReverseForwards && !sshForwardTargetId && (
+        <ServerReverseForwardsSection environmentId={forwardEnvironmentId} />
       )}
 
       {displayScan?.unavailableReason && (
