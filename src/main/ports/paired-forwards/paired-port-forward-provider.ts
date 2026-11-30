@@ -1,7 +1,7 @@
 import { createServer, type Server, type Socket } from 'node:net'
 import { BROWSER_NETWORK_TUNNEL_MAX_STREAMS } from '../../browser/network/tunnels/browser-network-tunnel-stream-state'
 import { reserveBrowserTunnelOrcaListenerPort } from '../../browser/network/tunnels/browser-network-tunnel-destination-policy'
-import { pipeUpstreamToClient } from '../../browser/network/tunnels/remote-browser-socks-upstream'
+import { spliceSocketToUpstream } from '../../browser/network/tunnels/remote-browser-socks-upstream'
 import {
   createSocksClientAdmission,
   holdSocksClientOwnerLookup
@@ -46,17 +46,7 @@ export class PairedPortForwardProvider implements SshPortForwardProvider<PairedP
             socket.destroy()
             return
           }
-          upstream.once('error', () => socket.destroy())
-          // After a clean end the socket still flushes the response; only an abrupt close cuts it.
-          upstream.once('close', () => {
-            if (!socket.writableEnded) {
-              socket.destroy()
-            }
-          })
-          socket.once('close', () => upstream.destroy())
-          socket.pipe(upstream)
-          pipeUpstreamToClient(upstream, socket)
-          socket.resume()
+          spliceSocketToUpstream(socket, upstream)
         },
         () => socket.destroy()
       )

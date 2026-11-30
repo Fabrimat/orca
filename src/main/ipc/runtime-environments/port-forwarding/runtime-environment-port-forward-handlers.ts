@@ -7,7 +7,18 @@ import {
   RUNTIME_ENVIRONMENT_PORT_FORWARDS_CHANGED_CHANNEL,
   type RuntimeEnvironmentPortForwardsChanged
 } from '../../../../shared/remote-runtime/host-catalog/runtime-environment-port-forward-channel'
-import { NETWORK_PORT_FORWARD_RUNTIME_CAPABILITY } from '../../../../shared/remote-runtime/protocol/workspace-ports-runtime-capabilities'
+import {
+  NETWORK_PORT_FORWARD_RUNTIME_CAPABILITY,
+  NETWORK_REVERSE_PORT_FORWARD_RUNTIME_CAPABILITY
+} from '../../../../shared/remote-runtime/protocol/workspace-ports-runtime-capabilities'
+import {
+  closePairedReversePortForwards,
+  forgetPairedReversePortForwards,
+  pairedReversePortForwardEnvironmentIds,
+  resetPairedReversePortForwards,
+  restorePairedReversePortForwards
+} from '../../../ports/paired-reverse-forwards/paired-reverse-port-forwards'
+import { registerRuntimeEnvironmentReversePortForwardHandlers } from './runtime-environment-reverse-port-forward-handlers'
 import type { Store } from '../../../persistence/loading-store/store'
 import {
   addPairedPortForward,
@@ -57,9 +68,11 @@ const ForwardSpec = lazyZodSchema(() =>
 onRuntimeEnvironmentTransportGenerationRetired((environmentId) => {
   if (isRuntimeEnvironmentManuallyDisconnected(environmentId)) {
     void closePairedPortForwards(environmentId)
+    void closePairedReversePortForwards(environmentId)
     return
   }
   resetPairedPortForwardTunnel(environmentId)
+  resetPairedReversePortForwards(environmentId)
 })
 
 // One restore pass each time a server comes back; an older server without forwarding restores none.
@@ -68,22 +81,33 @@ onRuntimeEnvironmentStatusPublished(
     if (snapshot.status?.capabilities?.includes(NETWORK_PORT_FORWARD_RUNTIME_CAPABILITY)) {
       void restorePairedPortForwards(environmentId)
     }
+    if (snapshot.status?.capabilities?.includes(NETWORK_REVERSE_PORT_FORWARD_RUNTIME_CAPABILITY)) {
+      void restorePairedReversePortForwards(environmentId)
+    }
   })
 )
 
 /** Forwards are made only from this renderer's gestures; paired servers and agents have no route here. */
 export function registerRuntimeEnvironmentPortForwardHandlers(options: {
   getUserDataPath: () => string
-  store: Pick<Store, 'getPairedPortForwards' | 'setPairedPortForwards'>
+  store: Pick<
+    Store,
+    | 'getPairedPortForwards'
+    | 'setPairedPortForwards'
+    | 'getPairedReversePortForwards'
+    | 'setPairedReversePortForwards'
+  >
 }): void {
+  const resolveConnection = async (environmentId: string) => {
+    if (isRuntimeEnvironmentManuallyDisconnected(environmentId)) {
+      throw new Error(runtimeEnvironmentManualDisconnectReason(environmentId))
+    }
+    const environment = await resolveEnvironment(options.getUserDataPath(), environmentId)
+    return getPreferredPairedRuntimeConnection(environment)
+  }
+  registerRuntimeEnvironmentReversePortForwardHandlers({ store: options.store, resolveConnection })
   configurePairedPortForwards({
-    resolveConnection: async (environmentId) => {
-      if (isRuntimeEnvironmentManuallyDisconnected(environmentId)) {
-        throw new Error(runtimeEnvironmentManualDisconnectReason(environmentId))
-      }
-      const environment = await resolveEnvironment(options.getUserDataPath(), environmentId)
-      return getPreferredPairedRuntimeConnection(environment)
-    },
+    resolveConnection,
     onChanged: publishPortForwardsChanged,
     saved: {
       all: () => options.store.getPairedPortForwards(),
@@ -132,8 +156,12 @@ export async function forgetPortForwardsOfRemovedEnvironments(
   if (!known) {
     return
   }
-  const removed = pairedPortForwardEnvironmentIds().filter((id) => !known.has(id))
-  await Promise.all(removed.map((id) => forgetPairedPortForwards(id))).catch((error: unknown) => {
+  const removed = [
+    ...new Set([...pairedPortForwardEnvironmentIds(), ...pairedReversePortForwardEnvironmentIds()])
+  ].filter((id) => !known.has(id))
+  await Promise.all(
+    removed.flatMap((id) => [forgetPairedPortForwards(id), forgetPairedReversePortForwards(id)])
+  ).catch((error: unknown) => {
     console.warn("[runtime-environments] Forgetting removed servers' forwards failed:", error)
   })
 }

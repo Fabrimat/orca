@@ -135,6 +135,13 @@ function installWillQuitHandler(): void {
                   promise: import('../../ports/paired-forwards/paired-port-forwards').then(
                     ({ closeAllPairedPortForwards }) => closeAllPairedPortForwards()
                   )
+                },
+                {
+                  name: 'paired-reverse-port-forwards',
+                  promise:
+                    import('../../ports/paired-reverse-forwards/paired-reverse-port-forwards').then(
+                      ({ closeAllPairedReversePortForwards }) => closeAllPairedReversePortForwards()
+                    )
                 }
               ]
             },

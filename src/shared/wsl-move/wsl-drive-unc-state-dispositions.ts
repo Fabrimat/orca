@@ -42,6 +42,7 @@ export const WSL_DRIVE_UNC_STATE_DISPOSITIONS = {
   remoteLayoutSnapshots: 'keep',
   hostRepoCatalogSnapshots: 'keep',
   pairedPortForwards: 'keep',
+  pairedReversePortForwards: 'keep',
   sshTargets: 'keep',
   sshTargetGenerationCounter: 'keep',
   deletedSshConfigAliases: 'keep',

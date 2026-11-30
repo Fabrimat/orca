@@ -9,6 +9,7 @@ import type {
 } from '../../../shared/remote-runtime/host-catalog/runtime-environment-subscription-setup'
 import type { ManagedOrcadPreloadApi } from './managed-orcad-api'
 import type { RuntimePortForwardsPreloadApi } from './runtime-port-forwards-api'
+import type { RuntimeReversePortForwardsPreloadApi } from './runtime-reverse-port-forwards-api'
 import type { WslHostsPreloadApi } from '../wsl/wsl-hosts-api'
 import type { RuntimeHostStatusSnapshot } from '../../../shared/remote-runtime/host-status/runtime-host-status'
 import type {
@@ -197,6 +198,8 @@ export type RuntimeApi = {
     managedOrcad?: ManagedOrcadPreloadApi
     // Only desktop clients listen on their own loopback for a server's ports.
     portForwards?: RuntimePortForwardsPreloadApi
+    // Only desktop clients dial their own loopback for a server's reverse forwards.
+    reversePortForwards?: RuntimeReversePortForwardsPreloadApi
     // Only Windows desktops (or e2e fakes) host WSL distros.
     wslHosts?: WslHostsPreloadApi
   }

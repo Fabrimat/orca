@@ -89,6 +89,10 @@ export const PERSISTED_STATE_DISPOSITIONS = {
     62,
     'Forwards to this computer from paired servers.'
   ),
+  pairedReversePortForwards: notApplicableDisposition(
+    62,
+    "This computer's ports that paired servers reach."
+  ),
   sshTargets: notApplicableDisposition(62),
   sshTargetGenerationCounter: notApplicableDisposition(62),
   deletedSshConfigAliases: notApplicableDisposition(62),
