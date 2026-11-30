@@ -156,7 +156,7 @@ function ServerReverseForwardRow({
           )}
           title={entry.error}
         >
-          {status}
+          {entry.status === 'failed' && entry.error ? entry.error : status}
         </div>
       </div>
       <div className="flex items-center gap-0.5 can-hover:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity">

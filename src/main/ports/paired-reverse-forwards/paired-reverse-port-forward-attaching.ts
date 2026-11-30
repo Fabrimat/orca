@@ -91,7 +91,7 @@ export async function attachReverseForwards(
     const message = error instanceof Error ? error.message : String(error)
     // Retrying can't help a server that has no way to check who connects to its ports.
     const unsupported = message.includes('reverse_port_forward_unsupported_platform')
-    server.error = unsupported ? 'This server can share ports only when it runs on Linux.' : message
+    server.error = unsupported ? 'Only servers on Linux can open shared ports.' : message
     markAllReverseForwards(server, 'failed')
     ctx.publish(environmentId)
     if (!unsupported) {
